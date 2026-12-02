@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Неоновый Токио-2099 — Уровни и 5 историй</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #060412;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #f8fafc;
+            user-select: none;
+        }
+        #hud {
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            width: 350px;
+            background: rgba(13, 10, 32, 0.88);
+            border: 1px solid #ec4899;
+            border-radius: 12px;
+            padding: 14px 16px;
+            box-shadow: 0 0 25px rgba(236, 72, 153, 0.25);
+            backdrop-filter: blur(8px);
+            z-index: 10;
+        }
+        #hud h2 {
+            margin: 0 0 8px 0;
+            font-size: 15px;
+            color: #22d3ee;
+            letter-spacing: 0.4px;
+        }
+        .story-item {
+            font-size: 12.5px;
+            margin-bottom: 5px;
+            line-height: 1.35;
+        }
+        .done {
+            color: #4ade80;
+            font-weight: 700;
+        }
+        #controls {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            background: rgba(13, 10, 32, 0.86);
+            border: 1px solid #22d3ee;
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 12px;
+            color: #cbd5e1;
+            line-height: 1.5;
+            z-index: 10;
+        }
+        #prompt {
+            position: fixed;
+            bottom: 92px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid #f472b6;
+            color: #ffffff;
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-size: 14px;
+            display: none;
+            z-index: 12;
+        }
+        #modal {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(690px, 94vw);
+            background: rgba(14, 11, 34, 0.98);
+            border: 1px solid #22d3ee;
+            border-radius: 14px;
+            padding: 20px;
+            display: none;
+            z-index: 20;
+            box-shadow: 0 12px 40px rgba(34, 211, 238, 0.32);
+        }
+        #modal-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #f472b6;
+            margin-bottom: 6px;
+        }
+        #modal-desc {
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 12px;
+            color: #e2e8f0;
+        }
+        #task-box {
+            background: rgba(7, 5, 20, 0.92);
+            border: 1px solid rgba(244, 114, 182, 0.4);
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        button {
+            background: rgba(34, 211, 238, 0.18);
+            color: #ffffff;
+            border: 1px solid #22d3ee;
+            border-radius: 8px;
+            padding: 9px 14px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        button:hover {
+            background: rgba(34, 211, 238, 0.35);
+        }
+        .btn-pink {
+            border-color: #ec4899;
+            background: rgba(236, 72, 153, 0.2);
+        }
+        .btn-pink:hover {
+            background: rgba(236, 72, 153, 0.38);
+        }
+        .btn-muted {
+            border-color: #64748b;
+            background: rgba(100, 116, 139, 0.2);
+        }
+        .status-msg {
+            margin-top: 8px;
+            font-size: 13px;
+            min-height: 18px;
+        }
+        .bar-wrap {
+            width: 100%;
+            height: 22px;
+            background: #1e293b;
+            border-radius: 11px;
+            position: relative;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        .bar-zone {
+            position: absolute;
+            left: 42%;
+            width: 16%;
+            height: 100%;
+            background: rgba(74, 222, 128, 0.45);
+            border-left: 2px solid #4ade80;
+            border-right: 2px solid #4ade80;
+        }
+        .bar-cursor {
+            position: absolute;
+            top: 0;
+            width: 8px;
+            height: 100%;
+            background: #f472b6;
+        }
+        #ending {
+            position: fixed;
+            inset: 0;
+            background: rgba(6, 4, 18, 0.96);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 24px;
+            z-index: 30;
+        }
+        #ending h1 {
+            color: #22d3ee;
+            margin-bottom: 12px;
+        }
+        #ending p {
+            max-width: 580px;
+            line-height: 1.6;
+            color: #e2e8f0;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="hud">
+    <h2 id="lvl-title">УРОВЕНЬ 1: НИЖНИЙ КВАРТАЛ</h2>
+    <div class="story-item">1. Рэн (чип): <span id="st-tech">Ячейки (0/3) и пайка</span></div>
+    <div class="story-item">2. Мина (сцена): <span id="st-idol">Световой ритм</span></div>
+    <div class="story-item">3. Сора (контейнер): <span id="st-det">Ключ доступа</span></div>
+    <div class="story-item">4. Кайто (Ур.2 дроны): <span id="st-hack">Ядра (0/2) и каналы</span></div>
+    <div class="story-item">5. Юми (Ур.2 мост): <span id="st-bridge">Сброс перегрузки</span></div>
+    <div class="story-item" style="margin-top:8px; color:#f472b6;">Репутация: <b id="rep-val">0</b></div>
+</div>
+
+<div id="controls">
+    <b>WASD / Стрелки</b> — идти<br>
+    <b>Shift</b> — бег<br>
+    <b>ЛКМ + мышь</b> — камера<br>
+    <b>E</b> — действие / задача
+</div>
+
+<div id="prompt">Нажмите [E]</div>
+
+<div id="modal">
+    <div id="modal-title"></div>
+    <div id="modal-desc"></div>
+    <div id="task-box"></div>
+    <div class="btn-row" id="modal-footer"></div>
+</div>
+
+<div id="ending">
+    <h1 id="end-title"></h1>
+    <p id="end-text"></p>
+    <button onclick="location.reload()">Начать с Уровня 1</button>
+</div>
+
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+    }
+}
+</script>
+
+<script type="module">
+    import * as THREE from 'three';
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x09061c);
+    scene.fog = new THREE.FogExp2(0x09061c, 0.015);
+
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 220);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    document.body.appendChild(renderer.domElement);
+
+    scene.add(new THREE.AmbientLight(0x6366f1, 1.35));
+    const dirLight = new THREE.DirectionalLight(0xe0f2fe, 1.65);
+    dirLight.position.set(20, 35, 20);
+    dirLight.castShadow = true;
+    scene.add(dirLight);
+
+    const groundMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.65, metalness: 0.25 });
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(84, 84), groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const grid = new THREE.GridHelper(84, 42, 0xec4899, 0x1e293b);
+    grid.position.y = 0.02;
+    scene.add(grid);
+
+    const worldGroup = new THREE.Group();
+    scene.add(worldGroup);
+
+    const state = {
+        level: 1,
+        cells: 0,
+        relayCores: 0,
+        techDone: false,
+        idolDone: false,
+        detDone: false,
+        detChoice: null,
+        hackDone: false,
+        bridgeDone: false,
+        bridgeMode: "balanced",
+        rep: 0,
+        modalOpen: false
+    };
+
+    const secretCode = Math.floor(Math.random() * 16) + 3;
+
+    function createPerson(jacketColor, pantsColor, hairColor) {
+        const group = new THREE.Group();
+
+        const torso = new THREE.Mesh(
+            new THREE.BoxGeometry(0.68, 0.88, 0.36),
+            new THREE.MeshStandardMaterial({ color: jacketColor, roughness: 0.4 })
+        );
+        torso.position.y = 1.24;
+        torso.castShadow = true;
+
+        const head = new THREE.Mesh(
+            new THREE.BoxGeometry(0.42, 0.42, 0.42),
+            new THREE.MeshStandardMaterial({ color: 0xfde68a })
+        );
+        head.position.y = 1.92;
+        head.castShadow = true;
+
+        const hair = new THREE.Mesh(
+            new THREE.BoxGeometry(0.46, 0.18, 0.46),
+            new THREE.MeshStandardMaterial({ color: hairColor })
+        );
+        hair.position.y = 2.15;
+
+        const armGeo = new THREE.BoxGeometry(0.2, 0.72, 0.22);
+        const armMat = new THREE.MeshStandardMaterial({ color: jacketColor });
+        const leftArm = new THREE.Mesh(armGeo, armMat);
+        leftArm.position.set(-0.46, 1.28, 0);
+        const rightArm = new THREE.Mesh(armGeo, armMat);
+        rightArm.position.set(0.46, 1.28, 0);
+
+        const legGeo = new THREE.BoxGeometry(0.24, 0.78, 0.26);
+        const legMat = new THREE.MeshStandardMaterial({ color: pantsColor });
+        const leftLeg = new THREE.Mesh(legGeo, legMat);
+        leftLeg.position.set(-0.18, 0.39, 0);
+        const rightLeg = new THREE.Mesh(legGeo, legMat);
+        rightLeg.position.set(0.18, 0.39, 0);
+
+        group.add(torso, head, hair, leftArm, rightArm, leftLeg, rightLeg);
+        group.userData = { leftArm, rightArm, leftLeg, rightLeg };
+        return group;
+    }
+
+    const player = createPerson(0x06b6d4, 0x0f172a, 0x38bdf8);
+    player.position.set(0, 0, 18);
+    scene.add(player);
+
+    const modal = document.getElementById("modal");
+    const modalTitle = document.getElementById("modal-title");
+    const modalDesc = document.getElementById("modal-desc");
+    const taskBox = document.getElementById("task-box");
+    const modalFooter = document.getElementById("modal-footer");
+    let activeInterval = null;
+
+    function closeModal() {
+        if (activeInterval) {
+            clearInterval(activeInterval);
+            activeInterval = null;
+        }
+        modal.style.display = "none";
+        state.modalOpen = false;
+        taskBox.innerHTML = "";
+        modalFooter.innerHTML = "";
+    }
+
+    function openModal(title, desc, buildFn) {
+        if (activeInterval) clearInterval(activeInterval);
+        state.modalOpen = true;
+        modalTitle.textContent = title;
+        modalDesc.textContent = desc;
+        taskBox.innerHTML = "";
+        modalFooter.innerHTML = "";
+
+        buildFn(taskBox);
+
+        const closeBtn = document.createElement("button");
+        closeBtn.textContent = "Закрыть";
+        closeBtn.className = "btn-muted";
+        closeBtn.onclick = closeModal;
+        modalFooter.appendChild(closeBtn);
+
+        modal.style.display = "block";
+    }
+
+    function updateHUD() {
+        document.getElementById("lvl-title").textContent = state.level === 1
+            ? "УРОВЕНЬ 1: НИЖНИЙ КВАРТАЛ"
+            : "УРОВЕНЬ 2: НЕБЕСНЫЙ МОСТ";
+
+        const t1 = document.getElementById("st-tech");
+        t1.textContent = state.techDone ? "Готово!" : `Ячейки (${state.cells}/3) и пайка`;
+        t1.className = state.techDone ? "done" : "";
+
+        const t2 = document.getElementById("st-idol");
+        t2.textContent = state.idolDone ? "Шоу запущено!" : "Световой ритм";
+        t2.className = state.idolDone ? "done" : "";
+
+        const t3 = document.getElementById("st-det");
+        t3.textContent = state.detDone ? (state.detChoice === "people" ? "Жителям" : "Полиции") : "Ключ доступа";
+        t3.className = state.detDone ? "done" : "";
+
+        const t4 = document.getElementById("st-hack");
+        t4.textContent = state.hackDone ? "Дроны синхронизированы!" : `Ядра (${state.relayCores}/2) и каналы`;
+        t4.className = state.hackDone ? "done" : "";
+
+        const t5 = document.getElementById("st-bridge");
+        t5.textContent = state.bridgeDone ? "Мост стабилизирован!" : "Сброс перегрузки";
+        t5.className = state.bridgeDone ? "done" : "";
+
+        document.getElementById("rep-val").textContent = state.rep;
+    }
+
+    let obstacles = [];
+    let interactables = [];
+    let floatingItems = [];
+    let portalMesh = null;
+
+    function clearWorld() {
+        while (worldGroup.children.length > 0) {
+            worldGroup.remove(worldGroup.children[0]);
+        }
+        obstacles = [];
+        interactables = [];
+        floatingItems = [];
+        portalMesh = null;
+    }
+
+    function addBuilding(x, z, w, h, d, bodyColor, neonColor) {
+        const b = new THREE.Mesh(
+            new THREE.BoxGeometry(w, h, d),
+            new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.4, metalness: 0.5 })
+        );
+        b.position.set(x, h / 2, z);
+        b.castShadow = true;
+        b.receiveShadow = true;
+        worldGroup.add(b);
+
+        const sign = new THREE.Mesh(
+            new THREE.BoxGeometry(w * 0.72, 0.9, d + 0.16),
+            new THREE.MeshStandardMaterial({ color: neonColor, emissive: neonColor, emissiveIntensity: 1.5 })
+        );
+        sign.position.set(x, Math.min(h - 1.2, 4.2), z);
+        worldGroup.add(sign);
+
+        obstacles.push({ x, z, hw: w / 2, hd: d / 2 });
+    }
+
+    function loadLevel1() {
+        clearWorld();
+        state.level = 1;
+        scene.background = new THREE.Color(0x09061c);
+        scene.fog = new THREE.FogExp2(0x09061c, 0.015);
+        groundMat.color.setHex(0x0f172a);
+        player.position.set(0, 0, 18);
+
+        addBuilding(-18, -16, 8, 16, 8, 0x1e1b4b, 0x22d3ee);
+        addBuilding(18, -16, 8, 18, 8, 0x172554, 0xec4899);
+        addBuilding(-19, 14, 7, 14, 7, 0x1e1b4b, 0xa855f7);
+        addBuilding(19, 14, 7, 15, 7, 0x172554, 0xfacc15);
+        addBuilding(0, -26, 12, 20, 6, 0x0f172a, 0x38bdf8);
+
+        // 3 энергоячейки
+        const cellSpots = [{ x: -11, z: -7 }, { x: 11, z: -6 }, { x: -11, z: 7 }];
+        cellSpots.forEach((pos, idx) => {
+            const mesh = new THREE.Mesh(
+                new THREE.OctahedronGeometry(0.6),
+                new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 1.6 })
+            );
+            mesh.position.set(pos.x, 1.3, pos.z);
+            worldGroup.add(mesh);
+            floatingItems.push(mesh);
+
+            let taken = false;
+            interactables.push({
+                label: `Подобрать энергоячейку #${idx + 1}`,
+                pos: new THREE.Vector3(pos.x, 0, pos.z),
+                onInteract: () => {
+                    if (taken) return;
+                    taken = true;
+                    mesh.visible = false;
+                    state.cells++;
+                    state.rep += 10;
+                    updateHUD();
+                }
+            });
+        });
+
+        // 1. Техник Рэн
+        const ren = createPerson(0x3b82f6, 0x1e293b, 0x60a5fa);
+        ren.position.set(-12, 0, -14);
+        ren.lookAt(0, 0, 0);
+        worldGroup.add(ren);
+
+        interactables.push({
+            label: "Техник Рэн — восстановление чипа",
+            pos: new THREE.Vector3(-12, 0, -14),
+            onInteract: () => {
+                if (state.techDone) {
+                    openModal("Техник Рэн", "«Чип стабилизирован, спасибо за пайку!»", (box) => {
+                        box.innerHTML = `<div style="color:#4ade80;">Задача выполнена.</div>`;
+                    });
+                    return;
+                }
+                if (state.cells < 3) {
+                    openModal("Техник Рэн", `«Собери 3 синие энергоячейки по району. Сейчас собрано: ${state.cells}/3.»`, (box) => {
+                        box.innerHTML = `<div>Обойдите улицы квартала и подберите кристаллы.</div>`;
+                    });
+                    return;
+                }
+                openModal("Техник Рэн — мини-игра «Пайка чипа»", "Остановите бегунок в зелёной зоне!", (box) => {
+                    box.innerHTML = `
+                        <div class="bar-wrap">
+                            <div class="bar-zone"></div>
+                            <div class="bar-cursor" id="cursor"></div>
+                        </div>
+                        <button id="hit-btn">Зафиксировать контакт</button>
+                        <div class="status-msg" id="tech-msg"></div>
+                    `;
+                    const cursor = box.querySelector("#cursor");
+                    const msg = box.querySelector("#tech-msg");
+                    let pos = 0, dir = 1.6;
+                    activeInterval = setInterval(() => {
+                        pos += dir;
+                        if (pos >= 97 || pos <= 0) dir *= -1;
+                        cursor.style.left = `${pos}%`;
+                    }, 16);
+                    box.querySelector("#hit-btn").onclick = () => {
+                        if (pos >= 41 && pos <= 58) {
+                            clearInterval(activeInterval);
+                            activeInterval = null;
+                            state.techDone = true;
+                            state.rep += 30;
+                            updateHUD();
+                            msg.style.color = "#4ade80";
+                            msg.textContent = "Чип успешно спаян (+30 репутации)!";
+                        } else {
+                            msg.style.color = "#f87171";
+                            msg.textContent = "Мимо! Попробуйте ещё раз.";
+                        }
+                    };
+                });
+            }
+        });
+
+        // 2. Певица Мина
+        const stage = new THREE.Mesh(
+            new THREE.CylinderGeometry(3.8, 4.2, 0.5, 24),
+            new THREE.MeshStandardMaterial({ color: 0xec4899, emissive: 0x831843, emissiveIntensity: 0.7 })
+        );
+        stage.position.set(12, 0.25, -12);
+        worldGroup.add(stage);
+
+        const mina = createPerson(0xec4899, 0x31102f, 0xf472b6);
+        mina.position.set(12, 0.5, -12);
+        mina.lookAt(0, 0, 10);
+        worldGroup.add(mina);
+
+        interactables.push({
+            label: "Певица Мина — голо-сцена",
+            pos: new THREE.Vector3(12, 0, -12),
+            onInteract: () => {
+                if (state.idolDone) {
+                    openModal("Певица Мина", "«Сцена сияет на весь квартал!»", (box) => {
+                        box.innerHTML = `<div style="color:#4ade80;">Шоу запущено.</div>`;
+                    });
+                    return;
+                }
+                const seq = ["Неон", "Лазер", "Пульс", "Неон"];
+                let userSeq = [];
+                openModal("Певица Мина — световой ритм", "Введите код: Неон → Лазер → Пульс → Неон", (box) => {
+                    box.innerHTML = `
+                        <div>Введено: <b id="seq-view">—</b></div>
+                        <div class="btn-row" id="seq-btns"></div>
+                        <div class="btn-row"><button id="seq-reset" class="btn-muted">Сбросить</button></div>
+                        <div class="status-msg" id="idol-msg"></div>
+                    `;
+                    const view = box.querySelector("#seq-view");
+                    const btns = box.querySelector("#seq-btns");
+                    const msg = box.querySelector("#idol-msg");
+                    ["Неон", "Лазер", "Пульс"].forEach(name => {
+                        const b = document.createElement("button");
+                        b.className = "btn-pink";
+                        b.textContent = name;
+                        b.onclick = () => {
+                            userSeq.push(name);
+                            view.textContent = userSeq.join(" → ");
+                            const idx = userSeq.length - 1;
+                            if (userSeq[idx] !== seq[idx]) {
+                                msg.style.color = "#f87171";
+                                msg.textContent = "Ошибка ритма! Нажмите «Сбросить».";
+                                return;
+                            }
+                            if (userSeq.length === seq.length) {
+                                state.idolDone = true;
+                                state.rep += 30;
+                                stage.material.emissiveIntensity = 1.8;
+                                updateHUD();
+                                msg.style.color = "#4ade80";
+                                msg.textContent = "Световое шоу активировано (+30 репутации)!";
+                            }
+                        };
+                        btns.appendChild(b);
+                    });
+                    box.querySelector("#seq-reset").onclick = () => {
+                        userSeq = [];
+                        view.textContent = "—";
+                        msg.textContent = "";
+                    };
+                });
+            }
+        });
+
+        // 3. Детектив Сора
+        const sora = createPerson(0xeab308, 0x1e293b, 0xfef08a);
+        sora.position.set(11, 0, 10);
+        sora.lookAt(0, 0, 10);
+        worldGroup.add(sora);
+
+        interactables.push({
+            label: "Детектив Сора — взлом контейнера",
+            pos: new THREE.Vector3(11, 0, 10),
+            onInteract: () => {
+                if (state.detDone) {
+                    openModal("Детектив Сора", "«Контейнер открыт, решение принято.»", (box) => {
+                        box.innerHTML = `<div style="color:#4ade80;">Задача выполнена.</div>`;
+                    });
+                    return;
+                }
+                openModal("Детектив Сора — подбор ключа (1–20)", "Угадайте число от 1 до 20 по подсказкам.", (box) => {
+                    box.innerHTML = `
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            <input type="number" id="code-inp" min="1" max="20" value="10" style="padding:8px; border-radius:6px; border:1px solid #22d3ee; background:#0f172a; color:#fff; width:90px;">
+                            <button id="try-code-btn">Проверить ключ</button>
+                        </div>
+                        <div class="status-msg" id="det-msg"></div>
+                        <div class="btn-row" id="det-choice" style="display:none;"></div>
+                    `;
+                    const inp = box.querySelector("#code-inp");
+                    const msg = box.querySelector("#det-msg");
+                    const choiceRow = box.querySelector("#det-choice");
+                    box.querySelector("#try-code-btn").onclick = () => {
+                        const guess = Number(inp.value);
+                        if (guess < secretCode) {
+                            msg.style.color = "#facc15";
+                            msg.textContent = `Ключ ${guess} мал. Загадано БОЛЬШЕ.`;
+                        } else if (guess > secretCode) {
+                            msg.style.color = "#facc15";
+                            msg.textContent = `Ключ ${guess} велик. Загадано МЕНЬШЕ.`;
+                        } else {
+                            msg.style.color = "#4ade80";
+                            msg.textContent = "Ключ принят! Кому передадим груз?";
+                            choiceRow.style.display = "flex";
+                            choiceRow.innerHTML = `
+                                <button id="give-people">Жителям квартала (+35)</button>
+                                <button id="give-police" class="btn-pink">Полиции (+25)</button>
+                            `;
+                            choiceRow.querySelector("#give-people").onclick = () => {
+                                state.detDone = true;
+                                state.detChoice = "people";
+                                state.rep += 35;
+                                updateHUD();
+                                closeModal();
+                            };
+                            choiceRow.querySelector("#give-police").onclick = () => {
+                                state.detDone = true;
+                                state.detChoice = "police";
+                                state.rep += 25;
+                                updateHUD();
+                                closeModal();
+                            };
+                        }
+                    };
+                });
+            }
+        });
+
+        // Переход на Уровень 2
+        portalMesh = new THREE.Mesh(
+            new THREE.TorusGeometry(2.2, 0.25, 16, 48),
+            new THREE.MeshStandardMaterial({ color: 0xa855f7, emissive: 0x7e22ce, emissiveIntensity: 1.5 })
+        );
+        portalMesh.position.set(0, 2.3, -18);
+        worldGroup.add(portalMesh);
+
+        interactables.push({
+            label: "Лифт-портал на Уровень 2 (Небесный Мост)",
+            pos: new THREE.Vector3(0, 0, -18),
+            onInteract: () => {
+                const doneL1 = (state.techDone ? 1 : 0) + (state.idolDone ? 1 : 0) + (state.detDone ? 1 : 0);
+                if (doneL1 < 2) {
+                    openModal("Лифт-портал", `«Завершите хотя бы 2 истории на Уровне 1, чтобы разблокировать переход на Небесный Мост. Сейчас выполнено: ${doneL1}/3.»`, (box) => {
+                        box.innerHTML = `<div>Поговорите с Рэном, Миной или Сорой.</div>`;
+                    });
+                    return;
+                }
+                loadLevel2();
+            }
+        });
+
+        updateHUD();
+    }
+
+    function loadLevel2() {
+        clearWorld();
+        state.level = 2;
+        scene.background = new THREE.Color(0x051226);
+        scene.fog = new THREE.FogExp2(0x051226, 0.014);
+        groundMat.color.setHex(0x0c1e35);
+        player.position.set(0, 0, 18);
+
+        // Башни и энергетические опоры Небесного Моста
+        addBuilding(-20, -14, 9, 22, 9, 0x0f172a, 0x38bdf8);
+        addBuilding(20, -14, 9, 22, 9, 0x0f172a, 0x4ade80);
+        addBuilding(-20, 12, 8, 16, 8, 0x1e293b, 0xf472b6);
+        addBuilding(20, 12, 8, 16, 8, 0x1e293b, 0xfacc15);
+
+        // 2 ядра ретрансляторов для Истории 4
+        const coreSpots = [{ x: -10, z: -4 }, { x: 10, z: 6 }];
+        coreSpots.forEach((pos, i) => {
+            const core = new THREE.Mesh(
+                new THREE.OctahedronGeometry(0.65),
+                new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xeab308, emissiveIntensity: 1.6 })
+            );
+            core.position.set(pos.x, 1.35, pos.z);
+            worldGroup.add(core);
+            floatingItems.push(core);
+
+            let taken = false;
+            interactables.push({
+                label: `Подобрать ядро связи #${i + 1}`,
+                pos: new THREE.Vector3(pos.x, 0, pos.z),
+                onInteract: () => {
+                    if (taken) return;
+                    taken = true;
+                    core.visible = false;
+                    state.relayCores++;
+                    state.rep += 15;
+                    updateHUD();
+                }
+            });
+        });
+
+        // ИСТОРИЯ 4: Хакер Кайто — синхронизация 3 каналов
+        const kaito = createPerson(0x10b981, 0x064e3b, 0x6ee7b7);
+        kaito.position.set(-11, 0, -10);
+        kaito.lookAt(0, 0, 10);
+        worldGroup.add(kaito);
+
+        interactables.push({
+            label: "Хакер Кайто — дроны-ретрансляторы",
+            pos: new THREE.Vector3(-11, 0, -10),
+            onInteract: () => {
+                if (state.hackDone) {
+                    openModal("Хакер Кайто", "«Ретрансляторы моста работают ровно!»", (box) => {
+                        box.innerHTML = `<div style="color:#4ade80;">История 4 завершена.</div>`;
+                    });
+                    return;
+                }
+                if (state.relayCores < 2) {
+                    openModal("Хакер Кайто", `«Собери 2 ядра связи на мосту. Сейчас собрано: ${state.relayCores}/2.»`, (box) => {
+                        box.innerHTML = `<div>Ядра светятся жёлтым на площадке.</div>`;
+                    });
+                    return;
+                }
+
+                const targetChannels = ["CH-104", "CH-208", "CH-312"];
+                const picked = new Set();
+
+                openModal("Хакер Кайто — синхронизация каналов", "Выберите 3 активных канала: CH-104, CH-208, CH-312.", (box) => {
+                    box.innerHTML = `<div class="btn-row" id="ch-btns"></div><div class="btn-row"><button id="ch-check">Синхронизировать</button></div><div class="status-msg" id="ch-msg"></div>`;
+                    const wrap = box.querySelector("#ch-btns");
+                    const msg = box.querySelector("#ch-msg");
+
+                    ["CH-104", "CH-199", "CH-208", "CH-312"].forEach(ch => {
+                        const b = document.createElement("button");
+                        b.textContent = ch;
+                        b.onclick = () => {
+                            if (picked.has(ch)) {
+                                picked.delete(ch);
+                                b.style.borderColor = "#22d3ee";
+                            } else {
+                                picked.add(ch);
+                                b.style.borderColor = "#4ade80";
+                            }
+                        };
+                        wrap.appendChild(b);
+                    });
+
+                    box.querySelector("#ch-check").onclick = () => {
+                        const ok = picked.size === 3 && targetChannels.every(c => picked.has(c));
+                        if (ok) {
+                            state.hackDone = true;
+                            state.rep += 35;
+                            updateHUD();
+                            msg.style.color = "#4ade80";
+                            msg.textContent = "Каналы синхронизированы (+35 репутации)!";
+                        } else {
+                            msg.style.color = "#f87171";
+                            msg.textContent = "Неверный набор. Выберите ровно CH-104, CH-208 и CH-312.";
+                        }
+                    };
+                });
+            }
+        });
+
+        // ИСТОРИЯ 5: Архитектор Юми — сброс перегрузки моста (с 85% до <= 20%)
+        const yumi = createPerson(0xf43f5e, 0x1e293b, 0xfda4af);
+        yumi.position.set(11, 0, -10);
+        yumi.lookAt(0, 0, 10);
+        worldGroup.add(yumi);
+
+        interactables.push({
+            label: "Архитектор Юми — стабилизация моста",
+            pos: new THREE.Vector3(11, 0, -10),
+            onInteract: () => {
+                if (state.bridgeDone) {
+                    openModal("Архитектор Юми", "«Нагрузка моста в норме, переход безопасен!»", (box) => {
+                        box.innerHTML = `<div style="color:#4ade80;">История 5 завершена.</div>`;
+                    });
+                    return;
+                }
+
+                let load = 85;
+                openModal("Архитектор Юми — сброс перегрузки", "Снизьте перегрузку моста до 20% или ниже, затем нажмите «Зафиксировать».", (box) => {
+                    box.innerHTML = `
+                        <div>Перегрузка моста: <b id="load-val">${load}%</b> (цель: ≤ 20%)</div>
+                        <div class="btn-row">
+                            <button id="cool-25">Охладить (-25%)</button>
+                            <button id="shunt-20">Шунтировать (-20%)</button>
+                            <button id="boost-10" class="btn-pink">Тест (+10%)</button>
+                            <button id="fix-bridge">Зафиксировать</button>
+                        </div>
+                        <div class="status-msg" id="bridge-msg"></div>
+                    `;
+                    const loadEl = box.querySelector("#load-val");
+                    const msg = box.querySelector("#bridge-msg");
+                    const sync = () => { loadEl.textContent = `${load}%`; };
+
+                    box.querySelector("#cool-25").onclick = () => { load = Math.max(0, load - 25); sync(); };
+                    box.querySelector("#shunt-20").onclick = () => { load = Math.max(0, load - 20); sync(); };
+                    box.querySelector("#boost-10").onclick = () => { load = Math.min(100, load + 10); sync(); };
+
+                    box.querySelector("#fix-bridge").onclick = () => {
+                        if (load <= 20) {
+                            state.bridgeDone = true;
+                            state.bridgeMode = load === 0 ? "eco" : "safe";
+                            state.rep += 35;
+                            updateHUD();
+                            msg.style.color = "#4ade80";
+                            msg.textContent = `Перегрузка снижена до ${load}%! Мост стабилизирован (+35 репутации).`;
+                        } else {
+                            msg.style.color = "#f87171";
+                            msg.textContent = `Перегрузка ещё ${load}%. Нужно опустить до 20% или ниже.`;
+                        }
+                    };
+                });
+            }
+        });
+
+        // Финальный портал Галактического Экспресса на Уровне 2
+        portalMesh = new THREE.Mesh(
+            new THREE.TorusGeometry(2.3, 0.26, 16, 48),
+            new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0284c7, emissiveIntensity: 1.6 })
+        );
+        portalMesh.position.set(0, 2.3, -18);
+        worldGroup.add(portalMesh);
+
+        interactables.push({
+            label: "Галактический Экспресс (финал всех уровней)",
+            pos: new THREE.Vector3(0, 0, -18),
+            onInteract: () => {
+                showFinalEnding();
+            }
+        });
+
+        updateHUD();
+    }
+
+    function showFinalEnding() {
+        const endEl = document.getElementById("ending");
+        const titleEl = document.getElementById("end-title");
+        const textEl = document.getElementById("end-text");
+
+        const totalStories =
+            (state.techDone ? 1 : 0) +
+            (state.idolDone ? 1 : 0) +
+            (state.detDone ? 1 : 0) +
+            (state.hackDone ? 1 : 0) +
+            (state.bridgeDone ? 1 : 0);
+
+        if (totalStories === 5) {
+            titleEl.textContent = "ПОЛНАЯ СИНХРОНИЗАЦИЯ МЕГАПОЛИСА";
+            textEl.textContent = `Вы прошли все 5 историй на обоих уровнях и набрали ${state.rep} очков репутации! Нижний квартал сияет, а Небесный Мост работает идеально.`;
+        } else if (totalStories >= 3) {
+            titleEl.textContent = "ВЫСОКИЙ КУРС НА РАССВЕТ";
+            textEl.textContent = `Вы завершили ${totalStories} из 5 историй (репутация: ${state.rep}). Экспресс отправляется по маршруту, а оставшиеся дела ждут повторного прохождения.`;
+        } else {
+            titleEl.textContent = "РАННИЙ ВЫХОД НА ОРБИТУ";
+            textEl.textContent = `Вы добрались до финала с ${totalStories} закрытыми историями и репутацией ${state.rep}. Попробуйте выполнить больше задач на обоих уровнях!`;
+        }
+
+        endEl.style.display = "flex";
+    }
+
+    // Управление камерой и персонажем
+    let camYaw = 0, camPitch = 0.42;
+    let dragging = false, lastMouse = { x: 0, y: 0 };
+    const keys = {};
+
+    renderer.domElement.addEventListener("mousedown", e => {
+        if (e.button === 0) {
+            dragging = true;
+            lastMouse = { x: e.clientX, y: e.clientY };
+        }
+    });
+    window.addEventListener("mouseup", () => { dragging = false; });
+    window.addEventListener("blur", () => { dragging = false; });
+    window.addEventListener("mousemove", e => {
+        if (!dragging || state.modalOpen) return;
+        camYaw -= (e.clientX - lastMouse.x) * 0.006;
+        camPitch = Math.max(0.15, Math.min(1.05, camPitch + (e.clientY - lastMouse.y) * 0.005));
+        lastMouse = { x: e.clientX, y: e.clientY };
+    });
+
+    let nearItem = null;
+    window.addEventListener("keydown", e => {
+        keys[e.code] = true;
+        if (e.code === "KeyE" && !state.modalOpen && nearItem) {
+            nearItem.onInteract();
+        }
+    });
+    window.addEventListener("keyup", e => { keys[e.code] = false; });
+
+    function collides(nx, nz) {
+        if (Math.abs(nx) > 38 || Math.abs(nz) > 38) return true;
+        const r = 0.55;
+        for (const o of obstacles) {
+            if (nx + r > o.x - o.hw && nx - r < o.x + o.hw && nz + r > o.z - o.hd && nz - r < o.z + o.hd) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    const promptEl = document.getElementById("prompt");
+    const clock = new THREE.Clock();
+
+    function animate() {
+        requestAnimationFrame(animate);
+        const dt = clock.getDelta();
+        const t = clock.getElapsedTime();
+
+        if (portalMesh) portalMesh.rotation.z += dt * 0.8;
+        floatingItems.forEach((c, idx) => {
+            if (c.visible) {
+                c.rotation.y += dt * 2.2;
+                c.position.y = 1.3 + Math.sin(t * 3 + idx) * 0.15;
+            }
+        });
+
+        let moving = false;
+        if (!state.modalOpen) {
+            const forward = new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw));
+            const right = new THREE.Vector3(Math.cos(camYaw), 0, -Math.sin(camYaw));
+            let mx = 0, mz = 0;
+
+            if (keys["KeyW"] || keys["ArrowUp"]) { mx += forward.x; mz += forward.z; }
+            if (keys["KeyS"] || keys["ArrowDown"]) { mx -= forward.x; mz -= forward.z; }
+            if (keys["KeyA"] || keys["ArrowLeft"]) { mx -= right.x; mz -= right.z; }
+            if (keys["KeyD"] || keys["ArrowRight"]) { mx += right.x; mz += right.z; }
+
+            const len = Math.hypot(mx, mz);
+            if (len > 0) {
+                moving = true;
+                const speed = (keys["ShiftLeft"] || keys["ShiftRight"] ? 10.5 : 6.8) * dt;
+                mx = (mx / len) * speed;
+                mz = (mz / len) * speed;
+
+                if (!collides(player.position.x + mx, player.position.z)) player.position.x += mx;
+                if (!collides(player.position.x, player.position.z + mz)) player.position.z += mz;
+
+                player.rotation.y = Math.atan2(mx, mz);
+            }
+        }
+
+        const limbs = player.userData;
+        if (moving) {
+            limbs.leftLeg.rotation.x = Math.sin(t * 11) * 0.65;
+            limbs.rightLeg.rotation.x = -Math.sin(t * 11) * 0.65;
+            limbs.leftArm.rotation.x = -Math.sin(t * 11) * 0.45;
+            limbs.rightArm.rotation.x = Math.sin(t * 11) * 0.45;
+        } else {
+            limbs.leftLeg.rotation.x = 0;
+            limbs.rightLeg.rotation.x = 0;
+            limbs.leftArm.rotation.x = 0;
+            limbs.rightArm.rotation.x = 0;
+        }
+
+        const dist = 9.0;
+        camera.position.set(
+            player.position.x + Math.sin(camYaw) * Math.cos(camPitch) * dist,
+            player.position.y + Math.sin(camPitch) * dist + 1.3,
+            player.position.z + Math.cos(camYaw) * Math.cos(camPitch) * dist
+        );
+        camera.lookAt(player.position.x, player.position.y + 1.4, player.position.z);
+
+        nearItem = null;
+        for (const item of interactables) {
+            if (player.position.distanceTo(item.pos) < 3.4) {
+                nearItem = item;
+                break;
+            }
+        }
+
+        if (nearItem && !state.modalOpen) {
+            promptEl.textContent = `[E] ${nearItem.label}`;
+            promptEl.style.display = "block";
+        } else {
+            promptEl.style.display = "none";
+        }
+
+        renderer.render(scene, camera);
+    }
+
+    window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    loadLevel1();
+    animate();
+</script>
+
+</body>
+</html>
